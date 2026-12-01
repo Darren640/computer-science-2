@@ -2,6 +2,7 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include "Dictionary.h"          
 using namespace std;
 
 class counterChecker
@@ -18,7 +19,7 @@ class counterChecker
 		node(string w)
 		{
 			word = w;
-			count = 1;          //first time we see this word
+			count = 1;         
 			left = nullptr;
 			right = nullptr;
 		}
@@ -26,32 +27,33 @@ class counterChecker
 
 	node* root;
 
-	//add word w to the tree starting at p.
-	//if w is already in the tree, just add 1 to its count.
-	//p is a REFERENCE to the real pointer, so setting p changes the tree
+
 	void insert(string w, node*& p)
 	{
-		if (p == nullptr)                //empty spot: new word
+		if (p == nullptr)                
 			p = new node(w);
-		else if (w == p->word)           //already in the tree
+		else if (w == p->word)           
 			p->count++;
-		else if (w < p->word)            //alphabetically smaller: go left
+		else if (w < p->word)            
 			insert(w, p->left);
-		else                             //alphabetically bigger: go right
+		else                             
 			insert(w, p->right);
 	}
 
-	//inorder traversal (left, ME, right) visits words in alphabetical order
-	void writeInOrder(node* p, ofstream& out)
+	
+	void writeInOrder(node* p, ofstream& out, dictionary& dict)
 	{
 		if (p == nullptr)
 			return;
-		writeInOrder(p->left, out);
+		writeInOrder(p->left, out, dict);
+
+		if (!dict.contains(p->word))     
+			out << "(fake word) ";
 		out << p->word << " " << p->count << endl;
-		writeInOrder(p->right, out);
+
+		writeInOrder(p->right, out, dict);
 	}
 
-	//delete every node: children first, then parent
 	void clear(node* p)
 	{
 		if (p == nullptr)
@@ -77,9 +79,9 @@ public:
 		insert(w, root);
 	}
 
-	void writeInOrder(ofstream& out)
+	void writeInOrder(ofstream& out, dictionary& dict)
 	{
-		writeInOrder(root, out);
+		writeInOrder(root, out, dict);
 	}
 };
 

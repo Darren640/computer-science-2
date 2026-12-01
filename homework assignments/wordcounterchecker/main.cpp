@@ -1,29 +1,56 @@
 #include "Counterchecker.h"
+#include "Dictionary.h"         
 #include <fstream>
 #include <iostream>
+#include <sstream>               
 using namespace std;
 
 int main()
     {
-    ifstream inFile("story.txt");
+    
+    dictionary dict;
+    if (!dict.load("largedictionary.txt"))
+    {
+        cout << "Could not open largedictionary.txt" << endl;
+        return 1;
+    }
+
+    ifstream inFile("whale.txt");                      
 	if (!inFile)
 	{
-		cout << "Could not open story.txt" << endl;
+		cout << "Could not open whale.txt" << endl;    
 		return 1;
 	}
 
 	counterChecker T;
 	string word;
 
-	//>> reads one word at a time, skipping spaces and newlines
+	
 	while (inFile >> word)
 	{
-		T.insert(word);
+		
+		for (int i = 0; i < (int)word.length(); i++)
+		{
+			char c = word[i];
+			bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '\'';
+			if (!letter)
+				word[i] = ' ';
+		}
+
+		
+		stringstream pieces(word);
+		string piece;
+		while (pieces >> piece)
+		{
+			piece = dictionary::clean(piece);  
+			if (piece != "")
+				T.insert(piece);
+		}
 	}
 	inFile.close();
 
 	ofstream outFile("wordCounts.txt");
-	T.writeInOrder(outFile);
+	T.writeInOrder(outFile, dict);         
 	outFile.close();
 
 	cout << "Word counts written to wordCounts.txt" << endl;
